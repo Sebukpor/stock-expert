@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBPUSD 24-Hour Prediction</title>
+    <style>
+        :root {
+            --primary: #4b5e7e;
+            --primary-dark: #3b4a6b;
+            --primary-light: #e0e7ff;
+            --success: #2f855a;
+            --warning: #d97706;
+            --danger: #c53030;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #6b7280;
+            --border: #d1d5db;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            padding: 14px 28px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab-button:hover {
+            background-color: #d1d9ff;
+            transform: translateY(-2px);
+        }
+        
+        .tab-button.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 8px rgba(75, 94, 126, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+            border-radius: 10px;
+            background-color: #f9fafb;
+            border: 1px solid var(--border);
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 15px;
+        }
+        
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 5px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(75, 94, 126, 0.2);
+        }
+        
+        .file-info {
+            margin-top: 10px;
+            padding: 12px;
+            background-color: #edf2ff;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 26px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        button:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        button.secondary {
+            background-color: #f3f4f6;
+            color: var(--text);
+        }
+        
+        button.secondary:hover:not(:disabled) {
+            background-color: #e5e7eb;
+        }
+        
+        button.success {
+            background-color: var(--success);
+        }
+        
+        button.success:hover:not(:disabled) {
+            background-color: #2c774f;
+        }
+        
+        #result, #error {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        #result {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        #error {
+            background-color: #fee2e2;
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+        
+        .loading {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            text-align: center;
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            color: var(--primary);
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            padding: 12px;
+            background-color: #f0f4ff;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        
+        .info code {
+            background-color: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: #f0f4ff;
+            font-size: 14px;
+        }
+        
+        .status.error {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .status.success {
+            background-color: #f0fdf4;
+            color: var(--success);
+        }
+        
+        .decision-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .decision-buy {
+            background-color: #dcfce7;
+            color: var(--success);
+        }
+        
+        .decision-sell {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .decision-hold {
+            background-color: #fef3c7;
+            color: var(--warning);
+        }
+        
+        .format-example {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .format-example h4 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .tab-button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
+    <script>
+        let session;
+        let scalers;
+        let uploadedData = null;
+
+        async function loadModel() {
+            try {
+                const modelStatusElement = document.getElementById('modelStatus');
+                if (modelStatusElement) {
+                    modelStatusElement.textContent = 'Loading model and scalers...';
+                    modelStatusElement.className = 'status';
+                }
+                
+                scalers = await fetch('scalers.json').then(response => {
+                    if (!response.ok) throw new Error('Failed to load scalers.json');
+                    return response.json();
+                });
+                
+                session = await ort.InferenceSession.create('model.onnx');
+                
+                if (modelStatusElement) {
+                    modelStatusElement.textContent = 'Model and scalers loaded successfully';
+                    modelStatusElement.className = 'status success';
+                }
+                console.log('Model and scalers loaded');
+            } catch (error) {
+                const modelStatusElement = document.getElementById('modelStatus');
+                if (modelStatusElement) {
+                    modelStatusElement.textContent = 'Error loading model or scalers: ' + error.message;
+                    modelStatusElement.className = 'status error';
+                }
+                showError('Error loading model or scalers: ' + error.message);
+            }
+        }
+
+        loadModel();
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        function showResult(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function setLoading(tabId, isLoading) {
+            const loadingDiv = document.getElementById(tabId + 'Loading');
+            const predictBtn = document.getElementById(tabId + 'PredictBtn');
+            
+            if (predictBtn) predictBtn.disabled = isLoading;
+            
+            if (isLoading) {
+                loadingDiv.style.display = 'block';
+                loadingDiv.innerHTML = '<div class="spinner"></div>Processing data and making prediction...';
+            } else {
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        function setFileLoading(isLoading) {
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileLoading = document.getElementById('fileLoading');
+            
+            if (isLoading) {
+                uploadBtn.disabled = true;
+                fileLoading.style.display = 'block';
+                fileLoading.innerHTML = '<div class="spinner"></div>Uploading and processing file...';
+            } else {
+                uploadBtn.disabled = false;
+                fileLoading.style.display = 'none';
+            }
+        }
+
+        function detectHeaders(firstLine) {
+            const values = firstLine.split(',').map(v => v.trim());
+            
+            const allNumericExceptFirstTwo = values.every((v, i) => {
+                if (i <= 1) return true; // Skip first two columns (date and time)
+                return !isNaN(parseFloat(v)) && isFinite(v);
+            });
+            
+            if (allNumericExceptFirstTwo && values.length >= 6) {
+                return ['date', 'time', 'open', 'high', 'low', 'close', 'volume'];
+            }
+            
+            return values.map(h => {
+                const header = h.toLowerCase();
+                if (header.includes('date')) return 'date';
+                if (header.includes('time')) return 'time';
+                if (header === 'open' || header === 'opening') return 'open';
+                if (header === 'high' || header === 'highest') return 'high';
+                if (header === 'low' || header === 'lowest') return 'low';
+                if (header === 'close' || header === 'closing') return 'close';
+                if (header === 'vol' || header === 'volume') return 'volume';
+                return header;
+            });
+        }
+
+        function parseDateTime(dateStr, timeStr) {
+            const formats = [
+                // Combined date and time
+                (date, time) => {
+                    const combined = `${date} ${time}`;
+                    const match = combined.match(/^(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
+                    if (match) {
+                        const [, year, month, day, hour, minute, second = '00'] = match;
+                        return new Date(
+                            parseInt(year),
+                            parseInt(month) - 1,
+                            parseInt(day),
+                            parseInt(hour),
+                            parseInt(minute),
+                            parseInt(second)
+                        );
+                    }
+                    return null;
+                },
+                // Date only with time
+                (date, time) => {
+                    const dateMatch = date.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
+                    const timeMatch = time.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+                    if (dateMatch && timeMatch) {
+                        const [, year, month, day] = dateMatch;
+                        const [, hour, minute, second = '00'] = timeMatch;
+                        return new Date(
+                            parseInt(year),
+                            parseInt(month) - 1,
+                            parseInt(day),
+                            parseInt(hour),
+                            parseInt(minute),
+                            parseInt(second)
+                        );
+                    }
+                    return null;
+                },
+                // ISO format with separate date and time
+                (date, time) => {
+                    const combined = `${date}T${time}`;
+                    return new Date(combined);
+                }
+            ];
+            
+            for (const format of formats) {
+                const result = format(dateStr, timeStr);
+                if (result && !isNaN(result.getTime())) {
+                    return result;
+                }
+            }
+            
+            throw new Error(`Unable to parse date and time: ${dateStr} ${timeStr}`);
+        }
+
+        async function parseCSV(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const text = e.target.result;
+                        const lines = text.trim().split('\n').filter(line => line.trim().length > 0);
+                        
+                        if (lines.length < 2) {
+                            reject(new Error('CSV file is empty or invalid'));
+                            return;
+                        }
+                        
+                        const headers = detectHeaders(lines[0]);
+                        const hasHeaders = !headers.every((h, i) => 
+                            i <= 1 ? true : !isNaN(parseFloat(lines[0].split(',')[i]))
+                        );
+                        
+                        const startLine = hasHeaders ? 1 : 0;
+                        
+                        if (lines.length - startLine < 240) {
+                            reject(new Error(`CSV must contain at least 240 rows of data, got ${lines.length - startLine}`));
+                            return;
+                        }
+                        
+                        const data = [];
+                        for (let i = startLine; i < lines.length; i++) {
+                            const values = lines[i].split(',').map(v => v.trim());
+                            
+                            if (values.length < 6) {
+                                reject(new Error(`Line ${i+1} has insufficient columns (expected at least 6)`));
+                                return;
+                            }
+                            
+                            const obj = {};
+                            headers.forEach((h, idx) => {
+                                if (idx < values.length) {
+                                    obj[h] = values[idx];
+                                }
+                            });
+                            
+                            // Combine date and time into datetime
+                            if (obj.date && obj.time) {
+                                obj.datetime = parseDateTime(obj.date, obj.time);
+                                delete obj.date;
+                                delete obj.time;
+                            } else if (obj.datetime) {
+                                obj.datetime = parseDateTime(obj.datetime, '00:00:00');
+                            } else {
+                                reject(new Error(`Line ${i+1} missing date or time information`));
+                                return;
+                            }
+                            
+                            // Parse numeric values
+                            obj.open = parseFloat(obj.open);
+                            obj.high = parseFloat(obj.high);
+                            obj.low = parseFloat(obj.low);
+                            obj.close = parseFloat(obj.close);
+                            obj.volume = obj.volume ? parseFloat(obj.volume) || 0 : 0;
+                            
+                            if (isNaN(obj.datetime) || isNaN(obj.open) || isNaN(obj.high) || isNaN(obj.low) || isNaN(obj.close)) {
+                                reject(new Error(`Invalid data format in line ${i+1}`));
+                                return;
+                            }
+                            
+                            data.push(obj);
+                        }
+                        
+                        data.sort((a, b) => a.datetime - b.datetime);
+                        resolve(data);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                reader.onerror = () => reject(new Error('Error reading CSV file'));
+                reader.readAsText(file);
+            });
+        }
+
+        function computeFeatures(data) {
+            const close = data.map(d => d.close);
+            const high = data.map(d => d.high);
+            const low = data.map(d => d.low);
+            const volume = data.map(d => d.volume);
+
+            function rollingMean(arr, w) {
+                return arr.map((v, i) => {
+                    const start = Math.max(0, i - w + 1);
+                    const slice = arr.slice(start, i + 1);
+                    return slice.reduce((a, b) => a + b, 0) / slice.length;
+                });
+            }
+
+            const sma5 = rollingMean(close, 5);
+            const sma10 = rollingMean(close, 10);
+            const sma20 = rollingMean(close, 20);
+
+            function ema(arr, span) {
+                const alpha = 2 / (span + 1);
+                const em = [arr[0]];
+                for (let i = 1; i < arr.length; i++) {
+                    em.push(alpha * arr[i] + (1 - alpha) * em[i - 1]);
+                }
+                return em;
+            }
+
+            const ema5 = ema(close, 5);
+            const ema10 = ema(close, 10);
+            const ema20 = ema(close, 20);
+
+            function rsi(close, period = 14) {
+                const rsiValues = new Array(close.length).fill(NaN);
+                if (close.length < period + 1) return rsiValues;
+
+                let gains = 0, losses = 0;
+                for (let i = 1; i <= period; i++) {
+                    const diff = close[i] - close[i - 1];
+                    if (diff > 0) gains += diff;
+                    else losses -= diff;
+                }
+                let avgGain = gains / period;
+                let avgLoss = losses / period;
+                let rs = avgGain / (avgLoss + 1e-12);
+                rsiValues[period] = 100 - 100 / (1 + rs);
+
+                const alpha = 1 / period;
+                for (let i = period + 1; i < close.length; i++) {
+                    const diff = close[i] - close[i - 1];
+                    const gain = diff > 0 ? diff : 0;
+                    const loss = diff < 0 ? -diff : 0;
+                    avgGain = alpha * gain + (1 - alpha) * avgGain;
+                    avgLoss = alpha * loss + (1 - alpha) * avgLoss;
+                    rs = avgGain / (avgLoss + 1e-12);
+                    rsiValues[i] = 100 - 100 / (1 + rs);
+                }
+                return rsiValues;
+            }
+
+            const rsi14 = rsi(close, 14);
+
+            function atr(high, low, close) {
+                const atrValues = new Array(close.length).fill(0);
+                if (close.length === 0) return atrValues;
+
+                let trSum = 0;
+                const period = 14;
+                for (let i = 1; i <= Math.min(period, close.length - 1); i++) {
+                    const tr1 = high[i] - low[i];
+                    const tr2 = Math.abs(high[i] - close[i - 1]);
+                    const tr3 = Math.abs(low[i] - close[i - 1]);
+                    trSum += Math.max(tr1, tr2, tr3);
+                }
+                atrValues[period] = close.length > period ? trSum / period : 0;
+
+                const alpha = 1 / period;
+                for (let i = Math.max(period + 1, 1); i < close.length; i++) {
+                    const tr1 = high[i] - low[i];
+                    const tr2 = Math.abs(high[i] - close[i - 1]);
+                    const tr3 = Math.abs(low[i] - close[i - 1]);
+                    const tr = Math.max(tr1, tr2, tr3);
+                    atrValues[i] = alpha * tr + (1 - alpha) * atrValues[i - 1];
+                }
+                for (let i = 1; i < period; i++) {
+                    atrValues[i] = atrValues[period];
+                }
+                return atrValues;
+            }
+
+            const atr14 = atr(high, low, close);
+
+            const ret1 = close.map((v, i) => i === 0 ? 0 : (close[i] - close[i - 1]) / close[i - 1]);
+
+            const volMa10 = rollingMean(volume, 10);
+            const volumeRatio = volume.map((v, i) => v / (volMa10[i] + 1e-12));
+
+            const minSin = data.map(d => Math.sin(2 * Math.PI * (d.datetime.getHours() * 60 + d.datetime.getMinutes()) / 1440));
+            const minCos = data.map(d => Math.cos(2 * Math.PI * (d.datetime.getHours() * 60 + d.datetime.getMinutes()) / 1440));
+
+            data.forEach((d, i) => {
+                d.sma_5 = sma5[i];
+                d.ema_5 = ema5[i];
+                d.sma_10 = sma10[i];
+                d.ema_10 = ema10[i];
+                d.sma_20 = sma20[i];
+                d.ema_20 = ema20[i];
+                d.rsi_14 = isNaN(rsi14[i]) ? 50 : rsi14[i];
+                d.atr_14 = atr14[i];
+                d.ret_1 = ret1[i];
+                d.volume_ratio = volumeRatio[i];
+                d.min_sin = minSin[i];
+                d.min_cos = minCos[i];
+            });
+
+            return data;
+        }
+
+        async function makePrediction(data) {
+            if (!session || !scalers) {
+                showError('Model not loaded yet. Please wait.');
+                return;
+            }
+            if (data.length < 240) {
+                showError('Data must have at least 240 rows.');
+                return;
+            }
+
+            const seq = data.slice(-240);
+            const featureColumns = scalers.feature_columns;
+            const inputData = seq.map(row => featureColumns.map(f => row[f]));
+
+            inputData.forEach(row => {
+                row.forEach((val, j) => {
+                    row[j] = (val - scalers.x_center[j]) / scalers.x_scale[j];
+                });
+            });
+
+            const flatData = inputData.flat();
+            const inputTensor = new ort.Tensor('float32', new Float32Array(flatData), [1, 240, featureColumns.length]);
+
+            const feeds = { [session.inputNames[0]]: inputTensor };
+            const results = await session.run(feeds);
+            const output = results[session.outputNames[0]].data[0];
+
+            const y = output * scalers.y_scale + scalers.y_center;
+            let predictedReturn;
+            if (scalers.use_atr_norm) {
+                const lastAtr = seq[seq.length - 1].atr_14;
+                predictedReturn = y * lastAtr;
+            } else {
+                predictedReturn = Math.exp(y) - 1;
+            }
+
+            // Ensure predictedReturn is a decimal return (e.g., 0.005712 for 0.5712%)
+            const percentageReturn = predictedReturn * 100; // Convert to percentage for display
+
+            const highThr = 0.0010; // 0.10% threshold
+            const lowThr = 0.0004;  // 0.04% threshold
+            let decision = 'Hold';
+            let decisionClass = 'decision-hold';
+            if (predictedReturn > highThr) {
+                decision = 'Buy';
+                decisionClass = 'decision-buy';
+            } else if (predictedReturn < -lowThr) {
+                decision = 'Sell';
+                decisionClass = 'decision-sell';
+            }
+
+            showResult(`
+                <h3>Prediction Results</h3>
+                <p><strong>Predicted 24h Return:</strong> ${percentageReturn.toFixed(4)}% (equivalent to a ${predictedReturn.toFixed(6)} return)</p>
+                <p><strong>Decision:</strong></p>
+                <div class="decision-badge ${decisionClass}">${decision}</div>
+                <p style="margin-top: 15px;"><small>Based on analysis of the last 240 data points. The predicted return is the expected change in GBPUSD price over the next 24 hours.</small></p>
+            `);
+        }
+
+        async function handleFileUpload(event) {
+            setFileLoading(true);
+            try {
+                const file = event.target.files[0];
+                if (!file) {
+                    showError('Please select a CSV file.');
+                    return;
+                }
+                if (!file.name.endsWith('.csv')) {
+                    showError('Please upload a .csv file.');
+                    return;
+                }
+                
+                const fileInfo = document.getElementById('fileInfo');
+                fileInfo.textContent = `File: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                fileInfo.style.display = 'block';
+                
+                const data = await parseCSV(file);
+                uploadedData = computeFeatures(data);
+                
+                document.getElementById('uploadPredictBtn').disabled = false;
+                document.getElementById('dataStatus').textContent = `Data loaded successfully: ${data.length} rows, ${data[0].datetime.toLocaleDateString()} to ${data[data.length-1].datetime.toLocaleDateString()}`;
+                document.getElementById('dataStatus').className = 'status success';
+                
+            } catch (error) {
+                showError(error.message);
+                document.getElementById('dataStatus').textContent = 'Error: ' + error.message;
+                document.getElementById('dataStatus').className = 'status error';
+                document.getElementById('uploadPredictBtn').disabled = true;
+            } finally {
+                setFileLoading(false);
+            }
+        }
+
+        async function handleUploadPrediction() {
+            if (!uploadedData) {
+                showError('No data available for prediction. Please upload a CSV file first.');
+                return;
+            }
+            
+            setLoading('upload', true);
+            try {
+                await makePrediction(uploadedData);
+            } catch (error) {
+                showError('Prediction error: ' + error.message);
+            } finally {
+                setLoading('upload', false);
+            }
+        }
+
+        async function handleApiFetch() {
+            setLoading('api', true);
+            const apiKey = document.getElementById('apiKey').value.trim();
+            if (!apiKey) {
+                showError('Please enter a valid Alpha Vantage API key.');
+                setLoading('api', false);
+                return;
+            }
+            const url = `https://www.alphavantage.co/query?function=FX_INTRADAY&from_symbol=GBP&to_symbol=USD&interval=1min&outputsize=full&apikey=${apiKey}`;
+            try {
+                const response = await fetch(url);
+                const json = await response.json();
+                if (json['Error Message']) throw new Error(json['Error Message']);
+                const ts = json['Time Series (1min)'];
+                const data = Object.keys(ts).map(dt => ({
+                    datetime: new Date(dt),
+                    open: parseFloat(ts[dt]['1. open']),
+                    high: parseFloat(ts[dt]['2. high']),
+                    low: parseFloat(ts[dt]['3. low']),
+                    close: parseFloat(ts[dt]['4. close']),
+                    volume: 0
+                }));
+                data.sort((a, b) => a.datetime - b.datetime);
+                if (data.length < 240) {
+                    throw new Error(`API returned ${data.length} rows, but at least 240 are required.`);
+                }
+                const featuredData = computeFeatures(data);
+                await makePrediction(featuredData);
+            } catch (error) {
+                showError('Error fetching data: ' + error.message);
+            } finally {
+                setLoading('api', false);
+            }
+        }
+
+        function openTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Btn').classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+        }
+
+        window.onload = () => openTab('upload');
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>GBPUSD 24-Hour Prediction</h1>
+        
+        <div class="tabs">
+            <button id="uploadBtn" class="tab-button active" onclick="openTab('upload')">CSV Upload</button>
+            <button id="apiBtn" class="tab-button" onclick="openTab('api')">API Fetch</button>
+        </div>
+        
+        <div id="modelStatus" class="status">model loaded</div>
+        
+        <div id="upload" class="tab-content active">
+            <h2>Upload CSV File</h2>
+            <p class="info">Upload a CSV file with or without headers. The file must contain at least 240 rows of 1-minute GBPUSD data with columns in one of these formats: (1) datetime, open, high, low, close, volume (volume is optional) or (2) date, time, open, high, low, close, volume (volume is optional).</p>
+            
+            <div class="format-example">
+                <h4>Example CSV Format (with combined datetime):</h4>
+                <code>datetime,open,high,low,close,volume<br>2025-09-09 00:01,1.3000,1.3005,1.2995,1.3002,100</code>
+                
+                <h4>Example CSV Format (with separate date and time):</h4>
+                <code>date,time,open,high,low,close,volume<br>2025.05.15,05:10,1.32771,1.32788,1.32771,1.32783,44</code>
+            </div>
+            
+            <div class="input-group">
+                <label for="csvFile">Select CSV File:</label>
+                <input type="file" id="csvFile" accept=".csv" onchange="handleFileUpload(event)">
+                <div id="fileInfo" class="file-info"></div>
+                <div id="fileLoading" class="loading"></div>
+            </div>
+            
+            <div id="dataStatus" class="status">No data loaded</div>
+            
+            <div class="button-group">
+                <button id="uploadPredictBtn" onclick="handleUploadPrediction()" disabled>Make Prediction</button>
+                <button class="secondary" onclick="document.getElementById('csvFile').value=''; document.getElementById('fileInfo').style.display='none'; document.getElementById('uploadPredictBtn').disabled=true; document.getElementById('dataStatus').textContent='No data loaded'; document.getElementById('dataStatus').className='status';">Clear Data</button>
+            </div>
+            
+            <div id="uploadLoading" class="loading"></div>
+        </div>
+        
+        <div id="api" class="tab-content">
+            <h2>Fetch from Alpha Vantage API</h2>
+            <p class="info">Enter your Alpha Vantage API key to fetch recent 1-minute GBPUSD data (at least 240 rows required).</p>
+            
+            <div class="input-group">
+                <label for="apiKey">Alpha Vantage API Key:</label>
+                <input id="apiKey" type="text" placeholder="Enter your API key">
+            </div>
+            
+            <div class="button-group">
+                <button onclick="handleApiFetch()">Fetch & Predict</button>
+            </div>
+            
+            <div id="apiLoading" class="loading"></div>
+        </div>
+        
+        <div id="result"></div>
+        <div id="error"></div>
+    </div>
+</body>
+</html>
